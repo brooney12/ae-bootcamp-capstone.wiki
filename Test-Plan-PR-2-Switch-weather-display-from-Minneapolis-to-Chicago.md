@@ -3,51 +3,61 @@
 | Field | Value |
 |---|---|
 | **PR** | [#2 — Switch weather display from Minneapolis to Chicago](https://github.com/brooney12/ae-bootcamp-capstone/pull/2) |
-| **Generated** | 2026-05-29 15:32:20 UTC |
+| **Generated** | 2026-05-29 15:33:00 UTC |
 | **Triggered by** | @brooney12 |
 | **Model** | GitHub Models · gpt-4o |
 
 ---
 
 ## Summary
-This PR updates the weather display to show data for Chicago, IL instead of Minneapolis, MN by the latitude, longitude, and location label in the `App.jsx` file. The testing focuses on verifying the correct updates to the coordinates, location, and API interactions, while ensuring no regressions in the existing functionality.
+This PR updates the weather display application to switch the default location from Minneapolis, MN to Chicago, IL. The changes include updating the latitude and longitude constants, modifying the location label, and ensuring the weather API fetches data for Chicago. test plan focuses on validating the updated coordinates, location label, and API integration, additional negative test scenarios for integration as per reviewer guidance.
 
-## Unit
-### Weather Coordinates
-- **Test**: Verify that `LATITUDE` and `LONGITUDE` constants are updated to Chicago's coordinates (41.8781 -87.6298).
-  - **Why unit: These are simple constants that can be validated in isolation external dependencies.
-  - **AC**: Ensure the coordinates match Chicago's latitude and longitude.
-  - **Scenario**: Validate that `LATITUDE` equals `41.8781` and `LONGITUDE` equals `-87.6298### Location Label
-- **Test**: Verify that location label is updated to "Chicago, IL".
-  - **Why unit**: This is a static string update and can be tested in isolation  - **AC**: Ensure the location label displays "Chicago, IL".
-  - **Scenario**: Validate that the rendered location label matches "Chicago, IL".
+ Unit Tests
+### Coordinates Update
+- **Test**: `LATITUDE` and `LONGITUDE` constants are updated correctly.
+  - **Why unit**: These are simple constants and can be tested in isolation.
+  - **AC**: Ensure the coordinates are updated to 41.8781 (latitude) and -87.6298 (longitude).
+  - **Scenario**: Validate that the constants match the expected values for Chicago.
 
-### API URL Construction
-- **Test**: Verify that the `API_URL` includes the updated latitude and longitude for Chicago.
-  - **Why unit**: The construction logic is a pure function and can be tested independently  - **AC**: Ensure the `API_URL contains `latitude=41.8781` andlongitude=-87.6298`.
-  - **Scenario**: Validate that the constructed API URL the expected format with Chicago's coordinates.
+### Label Update
+- **Test**: Verify the location label is updated to "Chicago, IL".
+  - **Why unit**: The is a static string, making it suitable for a unit test.
+  - **AC**: Ensure the label displays "Chicago, IL".
+  -Scenario**: Validate that the label renders the correct text.
 
-## Integration Tests
-### Weather API Interaction
--Test**: Verify that the app fetches weather data Chicago using the updated API URL.
-  - **Why integration**: This test ensures the app correctly interacts the external weather API using the updated coordinates.
-  -AC**: Ensure the API request is made with the correct latitude and longitude for Chicago  - **Scenario**: Mock the API and validate the request URL includes `latitude=41.878` and `longitude=-87.6298`.
+ API URL Update
+- **Test**: Verify the `API_URL` is constructed correctly with the updated coordinates.
+  - **Why unit**: String construction logic be tested in isolation.
+  - **AC**: Ensure the API URL includes the updated latitude and longitude values.
+  - **Scenario**: Validate that URL matches the expected format with the Chicago coordinates## Integration Tests
+### Weather API Integration
+- **Test**: Verify the application fetches weather data for Chicago.
+  - **Why integration**: This test involves verifying the interaction between the application and the external weather API.
+  - **AC**: Ensure the API returns valid weather data for the updated coordinates.
+  - **Scenario**: 
+    - **Happy**: Mock the API response for Chicago and verify the application displays the correct data.
+    - **Negative**: Simulate an API failure (e.g., 500 error) and verify the application handles it gracefully (.g., displays an error message or fallback UI).
 
-### Location Display- **Test**: Verify that the location label dynamically based on the fetched weather data.
-  - **Why integration**: This test ensures app correctly integrates the API response with the UI.
-  **AC**: Ensure the location label displays "Chicago, IL" when the app fetches weather data for Chicago.
-  - **Scenario**: Mock the API response and validate that the location label updates to "Chicago, IL".
+### Display
+- **Test**: Verify the location label updates correctly based on the fetched data.
+ - **Why integration**: This test ensures the application correctly integrates the fetched data with the UI rendering logic.
+  - **AC: Ensure the location label displays "Chicago, IL" the application fetches data for the updated coordinates.
+  - **Scenario**: 
+    **Happy**: Verify the label updates to "Chicago, IL" when the API returns data for Chicago.
+    - **Negative**: Simulate a scenario where the API returns an invalid location or no location, verify the label displays an appropriate fallback or error message.
 
-## UI / E2 Tests
-### Weather Display Workflow
-- **Test**: Verify that the weather display shows data for Chicago, IL.
-  - **Why E2E**: This test ensures the entire user-facing workflow, from loading app to displaying the weather for Chicago, works as expected  - **AC**: Ensure the app displays "Chicago, IL" as the location andes weather data for Chicago.
-  - **Steps**    1. Open the app in a browser.
-    2. Verify that the location label displays "Chicago, IL".
-   3. Verify that the weather data corresponds to Chicago.
+## UI / E2E Tests
+### Display Weather for Chicago
+- **Test**: the application displays weather data for Chicago on load.
+  **Why E2E**: This is a critical user-facing workflow that involves multiple layers of the applicationAPI fetch, data processing, and UI rendering).
+  - **AC** Ensure the application displays weather data for Chicago when loaded.
+  - **Steps**:
+    1. Load the application in browser.
+    2. Verify the location label displays "Chicago, IL".
+    3. Verify the weather data corresponds to.
 
 ## Coverage Rationale
-This test plan focuses on validating the updated coordinates, location label, and API interactions for weather display. Unit tests cover the static updates to constants strings, while integration tests ensure the app correctly interacts with the weather API updates the UI. A single E2E test is to validate the critical user-facing workflow of displaying weather data for Chicago. additional tests are required for unrelated areas, as this PR only modifies specific constants and labels.
+This test plan focuses on the changes introduced in the PR, ensuring the coordinates, location label, and API integration work correctly. Unit tests cover static updates constants and labels, while integration tests validate API interactions and data rendering. A single EE test ensures the critical user-facing workflow of displaying Chicago weather functions as expected. No additional tests are included for unrelated functionality, as the PR scope is limited to the location from Minneapolis to Chicago.
 
 ---
 *Auto-generated by the QA Test Planner workflow. Review and update as implementation proceeds.*
