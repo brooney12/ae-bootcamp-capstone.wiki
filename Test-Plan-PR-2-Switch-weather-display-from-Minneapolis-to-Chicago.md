@@ -3,51 +3,45 @@
 | Field | Value |
 |---|---|
 | **PR** | [#2 — Switch weather display from Minneapolis to Chicago](https://github.com/brooney12/ae-bootcamp-capstone/pull/2) |
-| **Generated** | 2026-05-29 15:59:16 UTC |
+| **Generated** | 2026-05-29 16:03:46 UTC |
 | **Triggered by** | @brooney12 |
 | **Model** | GitHub Models · gpt-4o |
 | **Prompt tokens** | 810 |
-| **Completion tokens** | 657 |
-| **Total tokens** | 1467 |
-| **Estimated cost (USD)** | $0.0139 |
+| **Completion tokens** | 567 |
+| **Total tokens** | 1377 |
+| **Estimated cost (USD)** | $0.0126 |
 
 ---
 
 ## Summary
-This PR updates the weather display coordinates and label from Minneapolis, MN to Chicago, IL. changes involve updating latitude and longitude constants and modifying the displayed location text in `App.jsx` component. Testing will focus on verifying updated constants, API URL generation, and UI display to ensure the changes correctly implemented.
+This PR updates the weather display in the app to use Chicago's coordinates and location label instead of Minneapolis. The changes affect the latitude and longitude constants, the API URL construction, and the displayed location label. The test plan will focus verifying the correctness of these updates at the unit and integration levels, with need for UI/E2E tests as no critical user workflows are impacted.
 
 ## Unit Tests
-### `App.jsx - Constants and API URL
-- **Test** Verify `LATITUDE` and `LONGITUDE` constants updated to Chicago's coordinates (41.8781,87.6298).
-  - **Why unit**: Constants and their usage API URL construction are isolated and do not depend on external systems  - **AC**: Ensure the latitude and longitude values match Chicago's coordinates.
-  **Scenario**: Validate that the constants are set the correct values and the API URL reflects changes.
+### Weather Coordinates and Location Label
+- **Test**: `LATITUDE` and `LONGITUDE` constants are updated to Chicago's coordinates
+  - **Why unit**: The constants are pure values and can be tested in isolation.
+  - **AC**: Ensure the latitude and longitude match Chicago's coordinates (41.8781, -87.6298).
+  - **Scenario**: Assert that `LATITUDE` equals41.8781` and `LONGITUDE` equals `-87.6298`.
 
-- **Test**: Validate API URL construction with updated coordinates.
-  - **Why unit: URL construction logic is a pure function of the constants and does not require external dependencies.
- - **AC**: Ensure the API URL includes the latitude and longitude for Chicago.
-  - **Scenario** Construct the URL and assert it matches the expected format with Chicago's coordinates.
+- **Test**: Verify location label is updated to ", IL"
+  - **Why unit**: The label a static string, and its correctness can be in isolation.
+  - **AC**: Ensure the location label displays "Chicago, IL".
+  - **Scenario**: Assert the rendered location label contains "Chicago, IL".
 
-### `App.jsx - Location Label
-- **Test**: Verify the label displays "Chicago, IL".
-  - ** unit**: The location label is a simple string update and can be in isolation.
-  - **AC**: Ensure the label reflects "Chicago, IL".
-  - ****: Render the component and assert that the location displays "Chicago, IL".
+-Test**: Validate API URL construction with updated coordinates
+  - **Why unit**: The API is constructed using constants, which can be tested independently.
+  - **AC**: Ensure the API URL includes the updated latitude and longitude values for Chicago.
+  - ****: Assert that the constructed API URL containslatitude=41.8781` and `longitude=-87.6298`.
 
 ## Integration Tests
-### API Integration
-- **Test**: Verify the API call is made with the updated Chicago coordinates  - **Why integration**: This test ensures the application correctly interacts with the external weather API using the new coordinates.
-  - **AC**: Ensure the API is called with the updated latitude and longitude for Chicago.
-  - **Scenario**: Mock the API call and assert that the request URL contains the correct coordinates## UI / E2E Tests
-### Weather Display Workflow
-- **Test**: Verify the weather display updates to show Chicago's weather and location  - **Why E2E**: This is critical user-facing workflow that ensures the displayed weather and location match the updated coordinates and label.
-  **AC**: Ensure the weather data displayed corresponds to Chicago's weather, and the location label shows "Chicago, IL".
-  -Steps**:
-    1. Launch the application.
-    2. Verify the location label "Chicago, IL".
-    3. Check the weather data corresponds to Chicago's coordinates.
+### Weather API Integration
+- **Test: Verify weather data is fetched correctly for Chicago
+  **Why integration**: This test ensures the app interacts correctly with the weather API using the updated coordinates  - **AC**: Ensure the app fetches data for Chicago (latitude: 41.8781, longitude: -87.6298).
+ - **Scenario**: Mock the API response for Chicago coordinates and verify that the app correctly displays the fetched weather data.
 
-## Coverageationale
-The test plan focuses on validating the updated constants, API URL, and location label through unit tests, as these are isolated changes Integration tests ensure the application correctly interacts with the external weather using the new coordinates. A single E2E test included to verify the critical user-facing workflow of displaying Chicago weather and location. No additional tests are needed for unrelated areas, as the changes localized to the weather display functionality.
+## UI / E2E Tests
+No/E2E tests are required for this PR. The involve static data updates and API integration, which are covered by unit and integration tests. No critical user workflows are impacted## Coverage Rationale
+This test plan focuses on validating updated constants, API URL construction, and integration with the weather API. the changes are limited to backend logic and static text updates unit and integration tests are sufficient. UI/E2E tests not necessary as the changes do not introduce new user-facing workflows or interactions.
 
 ---
 *Auto-generated by the QA Test Planner workflow. Review and update as implementation proceeds.*
