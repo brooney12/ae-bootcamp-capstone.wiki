@@ -3,68 +3,43 @@
 | Field | Value |
 |---|---|
 | **PR** | [#2 — Switch weather display from Minneapolis to Chicago](https://github.com/brooney12/ae-bootcamp-capstone/pull/2) |
-| **Generated** | 2026-05-29 15:51:15 UTC |
+| **Generated** | 2026-05-30 15:12:43 UTC |
 | **Triggered by** | @brooney12 |
 | **Provider** | MCP via GitHub Copilot CLI |
 | **Model** | gpt-5.3-codex |
 | **Premium requests** | 1 |
-| **Output tokens** | 4005 |
-| **Estimated cost (USD)** | $0.0400 |
+| **Output tokens** | 3832 |
+| **Estimated cost (USD)** | N/A |
 
 ---
 
 ## Summary
-Linked issue context check found **no linked GitHub issue** for PR #2 (no closing keywords in PR body and no matching repo issues), so acceptance criteria are derived from PR metadata and patches:
+PR **#2** updates two areas:  
+1. `src/App.jsx` switches weather coordinates from Minneapolis to Chicago and updates the UI label to **Chicago, IL**.  
+2. `.github/workflows/generate-test-plan.yml` changes trigger logic from `startsWith(trim(comment), '/generate-test-plan')` to `startsWith(comment, '/generate-test-plan')` (no trimming).
 
-- **AC-1 (src/App.jsx):** Weather API coordinates are Chicago (`41.8781`, `-87.6298`) instead of Minneapolis.  
-- **AC-2 (src/App.jsx):** UI location label reads **“Chicago, IL”**.  
-- **AC-3 (.github/workflows/generate-test-plan.yml):** Slash-command gate uses `startsWith(github.event.comment.body, '/generate-test-plan')` (no `trim()`), so command parsing behavior is explicit.
+**Linked issue context:** no linked GitHub issue/acceptance criteria were discoverable from PR metadata, body, comments, or repo issues, so tests are mapped to explicit PR code changes.
 
 ## Unit Tests
-1. **API URL coordinate construction uses Chicago values**  
-   **Maps to:** AC-1 (`LATITUDE/LONGITUDE` constants + `API_URL` composition in `src/App.jsx`)  
-   Assert URL contains `latitude=41.8781&longitude=-87.6298` and no Minneapolis coordinates.
-
-2. **Location label constant renders Chicago text**  
-   **Maps to:** AC-2 (`<span>Chicago, IL</span>` in `src/App.jsx`)  
-   Render `App` with mocked weather state and assert exact label text.
-
-3. **Workflow trigger expression regression check (static config test)**  
-   **Maps to:** AC-3 (`.github/workflows/generate-test-plan.yml`)  
-   Parse workflow YAML and assert `if` expression contains `startsWith(github.event.comment.body, '/generate-test-plan')` and does not include `trim(`.
+| ID | Test | Maps to |
+|---|---|---|
+| UT-1 | Validate `API_URL` is built with `latitude=41.8781` and `longitude=-87.6298`. | Code change in `src/App.jsx` constants (Chicago coordinates). |
+| UT-2 | Render component and assert location text is exactly `Chicago, IL`. | Code change in `src/App.jsx` location label. |
+| UT-3 | Workflow condition parser check: comment body `"/generate-test-plan"` satisfies `startsWith(...)`. | Workflow trigger change in `.github/workflows/generate-test-plan.yml`. |
+| UT-4 (edge) | Workflow condition check: comment body `"   /generate-test-plan"` does **not** satisfy `startsWith(...)` anymore. | Edge case introduced by removing `trim(...)`. |
 
 ## Integration Tests
-1. **Happy path: fetch + render for Chicago configuration**  
-   **Maps to:** AC-1, AC-2  
-   Mock Open-Meteo success payload; verify request URL uses Chicago coordinates and UI shows Chicago label/date/temp.
-
-2. **Negative: API HTTP failure (e.g., 500) surfaces error state without crash**  
-   **Maps to:** App weather-fetch path in `src/App.jsx` (reviewer guidance)  
-   Mock failed response; assert error UI/state is shown and weather card data is not rendered as valid.
-
-3. **Negative: network rejection/timeout handling**  
-   **Maps to:** App weather-fetch path in `src/App.jsx` (reviewer guidance)  
-   Mock `fetch` reject; assert user-visible failure state and stable render (no unhandled promise/crash).
-
-4. **Negative: malformed API payload handling**  
-   **Maps to:** App response parsing path in `src/App.jsx` (reviewer guidance)  
-   Return missing/partial `current_weather`; assert graceful error path rather than invalid values.
-
-5. **Workflow event gating behavior**  
-   **Maps to:** AC-3  
-   Simulate event payloads:  
-   - PR comment `/generate-test-plan` => job should run.  
-   - PR comment with leading whitespace `" /generate-test-plan"` => should not match (post-change behavior).  
-   - Issue comment (non-PR) => should not run.
+| ID | Test | Maps to |
+|---|---|---|
+| IT-1 | Mock Open-Meteo call and verify request URL uses Chicago coordinates end-to-end from component mount to fetch invocation. | `src/App.jsx` coordinate update. |
+| IT-2 | With successful weather payload, verify page shows `Chicago, IL` and weather card data together (location + API response rendering). | Combined UI + fetch behavior after city switch. |
+| IT-3 (error) | Simulate API failure and verify error state still renders correctly while location remains `Chicago, IL`. | Regression protection around changed location + existing error handling path. |
 
 ## UI / E2E Tests
-1. **Minimal smoke: app loads and displays Chicago weather card**  
-   **Maps to:** AC-1, AC-2  
-   In browser test with stubbed API, verify location pin row shows “Chicago, IL” and weather values appear.
-
-2. **Minimal failure UX: API down path**  
-   **Maps to:** integration negative criteria  
-   Force API failure at runtime and verify user sees failure state, with no broken layout or infinite loading.
+| ID | Test | Maps to |
+|---|---|---|
+| E2E-1 | In browser, load app and confirm visible city label is `Chicago, IL` and weather content appears. | Primary user-facing acceptance of city switch. |
+| E2E-2 (minimal workflow smoke) | On a PR, post comment `/generate-test-plan` and confirm workflow triggers; post `   /generate-test-plan` and confirm it does not trigger. | Trigger behavior after removing `trim(...)`. |
 
 ## Coverage Rationale
-This plan is intentionally pyramid-weighted: most checks are **unit** (fast validation of changed constants/config), targeted **integration** tests cover fetch behavior and required **negative API failure scenarios**, and only two **E2E** smokes ensure real user flow and failure UX remain intact.
+This plan follows a pyramid balance: most checks are **unit** (constants, label text, trigger expression), fewer **integration** tests verify fetch/render wiring, and only **minimal E2E** validates critical user-visible behavior and workflow trigger smoke. Edge/error coverage focuses on the key risk introduced by the workflow change (leading whitespace no longer accepted) and API failure resilience after city updates.
