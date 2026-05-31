@@ -3,78 +3,65 @@
 | Field | Value |
 |---|---|
 | **PR** | [#16 — feat: add weekly weather forecast for Minneapolis, MN](https://github.com/brooney12/ae-bootcamp-capstone/pull/16) |
-| **Generated** | 2026-05-31 15:47:53 UTC |
+| **Generated** | 2026-05-31 15:51:21 UTC |
 | **Triggered by** | @brooney12 |
 | **Model** | GitHub Models · gpt-4o |
-| **Prompt tokens** | 2521 |
-| **Completion tokens** | 1218 |
-| **Total tokens** | 3739 |
-| **Estimated cost (USD)** | $0.0309 |
+| **Prompt tokens** | 2507 |
+| **Completion tokens** | 1039 |
+| **Total tokens** | 3546 |
+| **Estimated cost (USD)** | $0.0281 |
 
 ---
 
----
+## Summary
 
-### Test Plan: Weekly Weather Forecast for Minneapolis,
-
-**Summary**  
-This change introduces a "This Week" section to the weather app, displaying a 7-day weather forecast for Minneapolis, MN The feature extends the Open-Meteo API request to daily weather data, processes the response, and renders it in a responsive grid format. The testing strategy validate the correctness of the data fetching, processing, rendering at the appropriate layers of the test pyramid.
+This PR introduces a "This Week" section to the weather app, a 7-day weather forecast for Minneapolis, MN The changes include extending the Open-Meteo API request to fetch daily data, adding a new `daily` state, implementing a `formatDayShort()` helper function for day labels, and rendering a responsive weekly forecast grid in UI. The test plan will focus on validating the new integration, state management, helper function, and UI rendering, while adhering to the pyramid best practices.
 
 ---
 
-#### Unit Tests  
- Goal: Validate individual logic units in isolation.
+## Unit Tests
 
-| Case | Description | Input / Scenario | Expected Outcome |
-|-----------|-------------|------------------------------------|
-| `formatDayShort()` - | Ensure "Today" is returned for the current date. | Input: `formatDayShort("2023-10-12")` when today is `2023-10-12`. | Output: `"Today"`. |
-| `formatDayShort()` - Non-today | Ensure correct short day name is returned for non-current dates | Input: `formatDayShort("2023-10-13")` when today is `2023-10-12`. | Output: `"Fri"`. |
-| `getInfo()` - Daytime weather | Ensure correct weather is returned for a given weather code during the day. Input: `getWeatherInfo(2, true)` (e.g., partly cloudy during the day). | Output: `{ icon: "🌤" }`. |
-| `getInfo()` - Nighttime weather | Ensure correct weather icon is returned a given weather code at night. | Input:getWeatherInfo(2, false)` (e.g., partly cloudy at night). | Output: `{ icon: "🌙" }`. |
-| State initialization | Ensure initial state is set correctly. | On component. | `weather` and `daily` are `null`, `loading` is `true`, `error` is `null`. |
-| API handling | Ensure state updates correctly after successful API response | Mock API response with `current` and `daily` data. | `weather` and `daily are populated with API data, `loading` isfalse`, `error` is `null`. |
-| error handling | Ensure error state is set when API call fails. | Mock API response with an error. | `error` is set `loading` is `false`. |
-| Rendering logic No data | Ensure no weekly forecast is rendered when `daily` isnull`. | `daily = null`. | Weekly section is not rendered. |
-| Rendering logic - With | Ensure weekly forecast is rendered when `daily` is populated. | `daily` contains mock data. | Weekly forecast section is rendered with correct data. |
+| Test Why Unit | AC | Scenario |
+|---||---|---|
+| `formatDayShort()` returns "" for the current date | Isolated function with clear/output | Given today's date, the function returns "Today" | Happy path |
+| `formatDay()` returns correct abbreviated day name | Isolated function with input/output | Given a non-today date, the function returns the correct abbreviated day name (e., "Mon", "Tue") | Happy path |
+| API URL includes correct query | Verifies logic for constructing the API URL | The constructed URL includes `daily` parameters and `forecast_days=7` | path |
+| `setDaily()` updates state correctly | Verifies state management logic | When API response `daily` data, `setDaily()` updates the state with the correct values | Happy path |
+| `getWeatherInfo()` returns correct icon for weather code | Isolated function with clear input/output Given a weather code and `isDay` flag, the function returns the correct icon | Happy path |
+| `WeatherInfo()` handles invalid weather codes gracefully | Tests error for invalid inputs | Given an invalid weather code, the function returns a default fallback icon | Edge case |
+| `daily.time.map renders correct number of days | Verifies rendering logic for the weekly forecast | The number of day rendered matches the length of `daily.time` | Happy |
+| `Math.round()` and `toFixed()` are applied correctly | Verifies formatting logic for temperature and precipitation | high/low temperatures are rounded, and precipitation is to two decimal places | Happy path |
 
 ---
 
-#### Integration Tests  
-> Goal: Validate interactions between components, services, or data layers.
+## Tests
 
-| Test Case | Description | Scope | Expected Outcome |
-||-------------|-------|------------------|
-| API request for daily weather | the app sends the correct API request to fetch daily weather. | Mock the API request and inspect the request URL. | API request includes `daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sumforecast_days=7`. |
-| API response integration | Ensure the app correctly processes the API response and updates the state. | API response with valid daily weather data. | `daily` state is populated with the correct data. |
-| Weekly forecast rendering | Ensure the weekly forecast grid is rendered correctly based on the `daily` state. | Populate `daily` state with mock data. | Weekly forecast grid displays 7 days with correct icons, temperatures, and precipitation values |
-| Responsive grid layout | Ensure the forecast grid adjusts correctly for different screen sizes. | Test with screen: 1200px, 768px, 480px. | Grid displays 7, 4, and  columns, respectively. |
-
----
-
-#### UI / E2 Tests _(critical flows only)_  
-> Goal: Validate end-to-end critical user journeys that cannot be covered at lower layers.
-
-| Test Case | User Flow | Why UI layer? | Expected Outcome |
-|-----------|-----------|---------------|------------------|
-| View weekly forecast | User visits the app views the weekly weather forecast for Minneapolis, MN. | Validates full user journey, including API integration, state updates, and UI rendering. | The app displays a 7-day forecast with correct icons, temperatures, and precipitation values for, MN. |
-| Responsive design | User resizes browser window to different screen sizes. | Validates visual, which cannot be tested at lower layers. | Weekly forecast grid adjusts to 7, 4, and 3 columns for large, medium, and small screens, respectively. |
+| Test | Why Integration | AC | Scenario|---|---|---|---|
+| Open-Mete API returns daily weather data | Verifies API contract and integration | API response includes `daily` data with `time `weather_code`, `temperature_2m_max`,temperature_2m_min`, and `precip_sum` fields | Happy path |
+| `App` component sets `daily` from API response | Verifies interaction between API and management | When API response is received, `daily state is populated with the correct data | Happy path |
+ Weekly forecast grid renders correctly with API data | Verifies interaction between state and UI | Given valid `daily` state, the weekly forecast grid is rendered with correct data for each day | Happy path |
+| Weekly forecast grid handles missing or incomplete data | Verifies robustness of rendering logic | Given partial or missing `daily` data, the grid renders gracefully without crashing | Edge case |
+| Responsive CSS for weekly forecast grid | Verifies CSS behavior across screen sizes | Weekly forecast grid adjusts to 7, 4, and 3 columns at specified breakpoints | Happy path |
 
 ---
 
- Coverage Notes  
-1. **Risks or Gaps**  
-   - The feature is currently hardcoded to display weather for Minneapolis, MN. If the location changes in the, additional tests will be required to validate dynamic location handling.
-   The `getWeatherInfo()` function relies on the correctness the weather code-to-icon mapping. Any changes to the API's weather codes may require to this mapping and corresponding tests.
+## UI / E2E Tests
 
-2. **Areas Difficult to Test**  
-   - Visual fidelity of the responsive design is challenging to test programmatically. Manual testing or visual regression testing toolse.g., Percy, Applitools) are recommended for comprehensive coverage.
+| Test | Why E2E AC | Steps |
+|---|---|---|---| User can view the weekly forecast | Critical user flow; cannot be fully tested at lower layers | User sees a 7-day forecast for Minneapolis, MN, with correct data | 1 Navigate to the app<br>2. Wait for the data to load<br>3. Verify the " Week" section is displayed<br>4. Verify each day card shows the day, icon, high/low temperatures, and precipitation---
 
-3. **Recommendations for Improvingability**  
-   - Consider abstracting the API request logic into a module to simplify mocking and testing.
-   - Add Prop or TypeScript to validate the structure of the `daily state and API response data.
-   - Introduce utility function to handle API errors consistently, making it to test error handling logic.
+## Coverage Rationale
 
----
+### Risks or Gaps
+1. **API Dependency**: The test plan assumes the Openeteo API will consistently return valid data. If the changes or becomes unavailable, integration tests may fail.
+2. **CSS Testing**: While responsive CSS is included in the integration, visual regressions may still occur. Consider adding visual regression testing tools if this becomes a recurring issue.
+
+ Recommendations
+1. **Mock API Responses**: Use mock responses in unit and integration tests to isolate the app logic from external dependencies.
+. **Error Handling**: Add tests for how the app behaves when the API fails or returns incomplete data.
+3. **Visual Testing**: Consider integrating regression testing tools (e.g., Percy, Chromatic) catch CSS-related issues in the weekly forecast grid.
+
+This test plan ensures comprehensive coverage of the functionality while adhering to the test pyramid principles. Most of testing is concentrated at the unit and integration levels, with a single E2E test for the user flow of viewing the weekly forecast.
 
 ---
 *Auto-generated by the QA Test Planner workflow. Review and update as implementation proceeds.*
