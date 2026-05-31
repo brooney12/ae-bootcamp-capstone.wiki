@@ -3,45 +3,41 @@
 | Field | Value |
 |---|---|
 | **PR** | [#2 — Switch weather display from Minneapolis to Chicago](https://github.com/brooney12/ae-bootcamp-capstone/pull/2) |
-| **Generated** | 2026-05-31 02:36:59 UTC |
+| **Generated** | 2026-05-31 02:42:50 UTC |
 | **Triggered by** | @brooney12 |
 | **Provider** | MCP via GitHub Copilot CLI |
 | **Model** | gpt-5.3-codex |
 | **Premium requests** | 1 |
-| **Output tokens** | 3552 |
+| **Output tokens** | 3860 |
 | **Estimated cost (USD)** | N/A |
 
 ---
 
 ## Summary
-PR #2 (**Switch weather display from Minneapolis to Chicago**) changes two areas:
+No linked GitHub issue was found for PR #2 (PR body has no `Fixes/Closes #...`, and repo issues search returned none), so acceptance criteria are derived from the PR diff:
 
-1. `src/App.jsx`: latitude/longitude constants switch to Chicago (`41.8781`, `-87.6298`) and location label changes to **Chicago, IL**.  
-2. `.github/workflows/generate-test-plan.yml`: trigger condition changes from `startsWith(trim(comment.body), '/generate-test-plan')` to `startsWith(comment.body, '/generate-test-plan')`.
-
-I checked PR metadata/diff and issue context via MCP; there is **no linked GitHub issue** in this repo, so acceptance criteria are mapped to the explicit PR changes above.
+1. **AC1:** Weather API request targets **Chicago** coordinates (`src/App.jsx`: `LATITUDE 41.8781`, `LONGITUDE -87.6298`).
+2. **AC2:** UI location label shows **Chicago, IL** (`src/App.jsx` location span text change).
+3. **AC3:** Workflow command parsing uses raw comment body (no `trim`) for `/generate-test-plan` trigger (`.github/workflows/generate-test-plan.yml` condition change).
 
 ## Unit Tests
 | Test | Type | Maps to |
 |---|---|---|
-| Build API URL with Chicago coordinates | Unit | `App.jsx` lat/lon constant change |
-| API URL still includes required query params (`current`, units, timezone) after coordinate change | Unit | `App.jsx` API URL construction |
-| Location text renders exactly `Chicago, IL` | Unit | `App.jsx` location label change |
-| Workflow condition returns true for `/generate-test-plan` | Unit (expression/logic) | workflow trigger change |
-| Workflow condition returns true for `/generate-test-plan some guidance` | Unit (expression/logic) | `startsWith(comment.body, ...)` behavior |
-| **Edge case:** workflow condition returns false for leading whitespace (`"   /generate-test-plan"`) | Unit (negative) | removal of `trim(...)` |
+| Assert API URL builder includes `latitude=41.8781` and `longitude=-87.6298` exactly (string-level assertion on constants/URL composition). | Unit | **AC1** (`src/App.jsx` coord constant diff) |
+| Render component with mocked successful weather payload and assert location text is exactly `Chicago, IL` (and `Minneapolis, MN` is absent). | Unit | **AC2** (`src/App.jsx` location label diff) |
+| Evaluate workflow `if` expression behavior with command strings: `"/generate-test-plan"` and `"/generate-test-plan extra"` pass; `" /generate-test-plan"` fails (leading-space negative due to removed `trim`). | Unit | **AC3** (`generate-test-plan.yml` trigger diff) |
 
 ## Integration Tests
 | Test | Type | Maps to |
 |---|---|---|
-| Mock weather API call and assert request URL contains Chicago lat/lon | Integration (component + fetch) | `App.jsx` coordinate change |
-| Mock successful response and assert UI shows `Chicago, IL` plus weather payload fields | Integration (render/data binding) | location label + existing weather rendering |
-| **Error path:** mock failed fetch and verify error state still renders correctly (no regression from location/API edits) | Integration (error handling) | `App.jsx` unchanged error logic impacted by same fetch flow |
+| Mock `fetch` in app runtime and verify request URL sent by `useEffect` uses Chicago coordinates, then UI renders returned weather values. | Integration | **AC1** + **AC2** (`src/App.jsx` request + render path) |
+| Negative path: mock non-OK response/network failure and verify error banner renders while retaining no stale Minneapolis label. | Integration (error case) | Error handling path in `src/App.jsx` + regression guard for **AC2** |
+| GitHub Actions trigger integration: post issue comments on a PR with bodies `"/generate-test-plan"`, `"/generate-test-plan guidance"`, and `" /generate-test-plan"`; confirm workflow runs only for first two. | Integration (edge case) | **AC3** (`generate-test-plan.yml` condition semantics) |
 
 ## UI / E2E Tests
 | Test | Type | Maps to |
 |---|---|---|
-| Open app in browser with network stub and verify visible location is `Chicago, IL`; ensure app displays fetched weather for Chicago request | E2E smoke | end-to-end validation of `App.jsx` coordinate + label updates |
+| Browser E2E with mocked API response: load app and validate visible location chip text is `📍 Chicago, IL`, weather card loads successfully, and no Minneapolis text appears anywhere. | UI/E2E | **AC2** (primary user-visible change), with **AC1** indirectly exercised |
 
 ## Coverage Rationale
-This plan is intentionally pyramid-weighted: most checks are **unit-level** (fast validation of string/condition logic and trigger semantics), fewer **integration** tests verify fetch/render wiring, and a single **E2E smoke** confirms user-visible behavior. The highest-risk edge case is the workflow trigger behavior change from trimming to non-trimming; explicit negative coverage is included to prevent command-trigger regressions.
+This plan keeps a test-pyramid balance by concentrating on **unit checks for direct code edits** (coords, label, workflow predicate), then **targeted integration** for fetch/render and workflow-trigger behavior (including error/edge cases), with **one minimal E2E** to protect the user-visible city switch end-to-end.
