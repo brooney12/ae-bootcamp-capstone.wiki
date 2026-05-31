@@ -3,42 +3,45 @@
 | Field | Value |
 |---|---|
 | **PR** | [#2 — Switch weather display from Minneapolis to Chicago](https://github.com/brooney12/ae-bootcamp-capstone/pull/2) |
-| **Generated** | 2026-05-31 02:47:16 UTC |
+| **Generated** | 2026-05-31 02:48:20 UTC |
 | **Triggered by** | @brooney12 |
 | **Provider** | MCP via GitHub Copilot CLI |
 | **Model** | gpt-5.3-codex |
 | **Premium requests** | 1 |
-| **Output tokens** | 3451 |
+| **Output tokens** | 3092 |
 | **Estimated cost (USD)** | N/A |
 
 ---
 
 ## Summary
-PR #2 has **two functional changes** and **no linked issue context** (repo issues list is empty, and no issue references are present in PR metadata/body):  
-1. `src/App.jsx` switches weather coordinates to **Chicago** (`41.8781`, `-87.6298`) and updates the location label to **“Chicago, IL”**.  
-2. `.github/workflows/generate-test-plan.yml` changes trigger logic from `startsWith(trim(comment.body), ...)` to `startsWith(comment.body, ...)` (no trimming), which affects leading-whitespace behavior.
+PR #2 changes two behaviors:  
+1. **Weather app target location** in `src/App.jsx` from Minneapolis to Chicago (latitude/longitude constants and rendered label).  
+2. **Workflow trigger parsing** in `.github/workflows/generate-test-plan.yml` to remove `trim(...)` and use `startsWith(github.event.comment.body, '/generate-test-plan')`.
+
+I inspected PR metadata, changed file patches, PR comments, and repo issues context via MCP tools. **No linked GitHub issue with explicit acceptance criteria was found**, so tests are mapped directly to the code changes and inferred acceptance goals.
 
 ## Unit Tests
-| Test | Maps to acceptance criteria / code change | Expected result |
+| Test | Maps to change / AC | Key assertions (incl. edge/error) |
 |---|---|---|
-| API URL includes Chicago coordinates | `src/App.jsx` LAT/LON constant change | Generated `API_URL` contains `latitude=41.8781` and `longitude=-87.6298` |
-| Location label render | `src/App.jsx` location text change | Rendered location text is exactly `Chicago, IL` |
-| Workflow trigger accepts exact command | `.github/workflows/generate-test-plan.yml` condition change | `"/generate-test-plan"` evaluates as trigger-eligible |
-| Workflow trigger rejects leading whitespace (edge case) | Removal of `trim(...)` in workflow condition | `"   /generate-test-plan"` is **not** trigger-eligible |
-| Workflow trigger accepts suffix text | `startsWith(comment.body, '/generate-test-plan')` behavior | `"/generate-test-plan please"` remains trigger-eligible |
+| `buildApiUrl_usesChicagoCoordinates` | `src/App.jsx` LAT/LON update | API URL contains `latitude=41.8781` and `longitude=-87.6298`; old Minneapolis values absent. |
+| `render_showsChicagoLocationLabel` | `src/App.jsx` location label update | Rendered location text is exactly `Chicago, IL`. |
+| `workflowTrigger_acceptsExactCommand` | workflow `if` expression change | `/generate-test-plan` evaluates as trigger-eligible. |
+| `workflowTrigger_acceptsCommandWithGuidance` | workflow `if` expression change | `/generate-test-plan focus on error states` evaluates as trigger-eligible. |
+| `workflowTrigger_rejectsMcpVariant` | workflow guard requirement | `/generate-test-plan-mcp` does **not** trigger this workflow. |
+| `workflowTrigger_rejectsLeadingWhitespaceCommand` | removal of `trim(...)` | `  /generate-test-plan` should not trigger (behavioral change due to removed trim). |
+| `workflowTrigger_rejectsNonMatchingPrefixes` | command routing safety | `/generate-test`, `generate-test-plan`, empty body, newline-only body do not trigger. |
 
 ## Integration Tests
-| Test | Maps to acceptance criteria / code change | Expected result |
+| Test | Maps to change / AC | Key assertions |
 |---|---|---|
-| Fetch request uses Chicago query params | `App` effect + URL constants | Network call to Open-Meteo contains Chicago lat/lon and Chicago timezone |
-| Successful API response populates Chicago card | Coordinate + label change in `App` | UI shows `Chicago, IL` with weather values from `current` payload |
-| API error path still surfaces correctly (error case) | `App` fetch/catch flow (regression guard) | Failed fetch shows error state (`⚠️ Failed to fetch weather data`) and no stale weather card |
+| `app_fetchesChicagoForecastAndRenders` | `src/App.jsx` coordinate switch + UI label | Mock network layer; verify request URL uses Chicago coords and UI shows Chicago label with returned data. |
+| `app_handlesChicagoRequestFailurePath` | Existing error path, now with new URL target | Simulate non-OK/failed fetch; error UI still renders and no stale Minneapolis label appears. |
+| `workflow_job_condition_truthTable` | workflow condition refactor | Validate job runs for PR comment events with `/generate-test-plan` and `/generate-test-plan <guidance>`, and does not run for invalid/whitespace-prefixed variants. |
 
 ## UI / E2E Tests
-| Test | Maps to acceptance criteria / code change | Expected result |
+| Test | Maps to change / AC | Key assertions |
 |---|---|---|
-| Weather card smoke test | `src/App.jsx` user-visible location update | On load completion, weather card displays `Chicago, IL` and temperature/condition fields |
-| PR comment command behavior in real workflow (minimal E2E) | Workflow trigger condition update | Comment `/generate-test-plan` starts run; comment with leading spaces does not |
+| `weatherCard_displaysChicagoEndToEnd` | User-visible location switch | In browser test with mocked API response, verify weather card shows `📍 Chicago, IL` and expected weather metrics render normally. |
 
 ## Coverage Rationale
-This plan is weighted toward **unit tests first** (string/condition-level correctness and edge logic), followed by **integration tests** for data flow and error handling, with only **two E2E checks** for user-visible confidence and workflow trigger behavior. It directly covers all changed surfaces in this PR and includes the key edge case introduced by removing `trim(...)`.
+This plan is weighted toward **unit tests first** (command parsing and location/URL correctness), then **integration** (App fetch/render flow and workflow condition behavior), with **minimal E2E** for a single user-visible smoke path. That balance gives fast, high-signal regression protection for the exact PR deltas while still covering critical end-user behavior and edge/error cases introduced by removing `trim(...)`.
