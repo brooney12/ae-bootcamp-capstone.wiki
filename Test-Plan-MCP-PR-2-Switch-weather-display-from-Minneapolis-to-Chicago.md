@@ -3,48 +3,45 @@
 | Field | Value |
 |---|---|
 | **PR** | [#2 — Switch weather display from Minneapolis to Chicago](https://github.com/brooney12/ae-bootcamp-capstone/pull/2) |
-| **Generated** | 2026-05-30 15:19:42 UTC |
+| **Generated** | 2026-05-31 02:36:59 UTC |
 | **Triggered by** | @brooney12 |
 | **Provider** | MCP via GitHub Copilot CLI |
 | **Model** | gpt-5.3-codex |
 | **Premium requests** | 1 |
-| **Output tokens** | 3245 |
+| **Output tokens** | 3552 |
 | **Estimated cost (USD)** | N/A |
 
 ---
 
 ## Summary
-Inspected PR **#2** metadata, diff, and PR discussion context via GitHub MCP. The PR changes two areas:  
-1. `src/App.jsx`: switches weather coordinates from Minneapolis to Chicago and updates the location label to **Chicago, IL**.  
-2. `.github/workflows/generate-test-plan.yml`: changes slash-command trigger logic from `startsWith(trim(comment.body), ...)` to `startsWith(comment.body, ...)` (no leading-whitespace tolerance).
+PR #2 (**Switch weather display from Minneapolis to Chicago**) changes two areas:
 
-No linked GitHub issue was found (repo currently has no issues), so acceptance criteria are derived from PR title/body + exact code changes.
+1. `src/App.jsx`: latitude/longitude constants switch to Chicago (`41.8781`, `-87.6298`) and location label changes to **Chicago, IL**.  
+2. `.github/workflows/generate-test-plan.yml`: trigger condition changes from `startsWith(trim(comment.body), '/generate-test-plan')` to `startsWith(comment.body, '/generate-test-plan')`.
+
+I checked PR metadata/diff and issue context via MCP; there is **no linked GitHub issue** in this repo, so acceptance criteria are mapped to the explicit PR changes above.
 
 ## Unit Tests
-| Test | AC / Code change mapping |
-|---|---|
-| Verify API URL construction includes `latitude=41.8781` and `longitude=-87.6298` | `src/App.jsx` constants changed to Chicago coords |
-| Render test: location text shows `Chicago, IL` | `src/App.jsx` location label changed |
-| Regression render test: weather card still renders date/temperature given valid weather object | Confirms no unintended break from location edits |
-| Workflow predicate test: comment body exactly starting with `/generate-test-plan` evaluates true | `.github/workflows/generate-test-plan.yml` `startsWith(comment.body, ...)` |
-| Workflow edge test: leading-space comment (`" /generate-test-plan"`) does **not** trigger | Removal of `trim(...)` changes behavior intentionally |
-| Workflow edge test: mixed command like `"/generate-test-plan-mcp"` still matches prefix behavior (expected true unless spec says exact match only) | `startsWith(...)` semantics in workflow condition |
+| Test | Type | Maps to |
+|---|---|---|
+| Build API URL with Chicago coordinates | Unit | `App.jsx` lat/lon constant change |
+| API URL still includes required query params (`current`, units, timezone) after coordinate change | Unit | `App.jsx` API URL construction |
+| Location text renders exactly `Chicago, IL` | Unit | `App.jsx` location label change |
+| Workflow condition returns true for `/generate-test-plan` | Unit (expression/logic) | workflow trigger change |
+| Workflow condition returns true for `/generate-test-plan some guidance` | Unit (expression/logic) | `startsWith(comment.body, ...)` behavior |
+| **Edge case:** workflow condition returns false for leading whitespace (`"   /generate-test-plan"`) | Unit (negative) | removal of `trim(...)` |
 
 ## Integration Tests
-| Test | AC / Code change mapping |
-|---|---|
-| App + mocked fetch: on load, outgoing request hits Open-Meteo with Chicago coordinates and UI displays returned weather data | Coordinates + label changes in `src/App.jsx` |
-| App error-path test: failed API response still shows existing error state/handling (no regressions from location update) | Edge/error coverage for same execution path |
-| GitHub Actions trigger integration: replay `issue_comment` payload on a PR with body `/generate-test-plan` and confirm workflow job runs | Workflow `if` condition path |
-| GitHub Actions negative integration: replay payload with leading whitespace before command and confirm workflow job is skipped | Behavior change from removing `trim(...)` |
-| Non-PR issue_comment payload should not run workflow | Existing `github.event.issue.pull_request != null` guard remains required |
+| Test | Type | Maps to |
+|---|---|---|
+| Mock weather API call and assert request URL contains Chicago lat/lon | Integration (component + fetch) | `App.jsx` coordinate change |
+| Mock successful response and assert UI shows `Chicago, IL` plus weather payload fields | Integration (render/data binding) | location label + existing weather rendering |
+| **Error path:** mock failed fetch and verify error state still renders correctly (no regression from location/API edits) | Integration (error handling) | `App.jsx` unchanged error logic impacted by same fetch flow |
 
 ## UI / E2E Tests
-| Test | AC / Code change mapping |
-|---|---|
-| Open app in browser: weather card shows pin + `Chicago, IL` and current weather content loads | Visible UX change in `src/App.jsx` |
-| Network-failure E2E: simulate offline/API failure and confirm user-facing fallback/error still appears | Error case relevant to weather fetch flow |
-| Minimal command-flow E2E (GitHub): post `/generate-test-plan` comment on PR and verify workflow run appears; repeat with leading space and verify no run | End-to-end confirmation of workflow trigger behavior |
+| Test | Type | Maps to |
+|---|---|---|
+| Open app in browser with network stub and verify visible location is `Chicago, IL`; ensure app displays fetched weather for Chicago request | E2E smoke | end-to-end validation of `App.jsx` coordinate + label updates |
 
 ## Coverage Rationale
-This plan is pyramid-balanced: most checks are **unit** (fast validation of changed constants/rendering + workflow condition semantics), then **integration** (app-fetch interaction and workflow event gating), with minimal **E2E** for user-visible confidence. Edge/error focus is applied where risk is highest: command parsing (whitespace/prefix behavior) and weather API failure handling.
+This plan is intentionally pyramid-weighted: most checks are **unit-level** (fast validation of string/condition logic and trigger semantics), fewer **integration** tests verify fetch/render wiring, and a single **E2E smoke** confirms user-visible behavior. The highest-risk edge case is the workflow trigger behavior change from trimming to non-trimming; explicit negative coverage is included to prevent command-trigger regressions.
