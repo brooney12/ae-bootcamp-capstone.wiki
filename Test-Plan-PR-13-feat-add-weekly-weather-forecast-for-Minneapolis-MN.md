@@ -3,70 +3,68 @@
 | Field | Value |
 |---|---|
 | **PR** | [#13 — feat: add weekly weather forecast for Minneapolis, MN](https://github.com/brooney12/ae-bootcamp-capstone/pull/13) |
-| **Generated** | 2026-05-31 14:27:10 UTC |
+| **Generated** | 2026-05-31 14:33:53 UTC |
 | **Triggered by** | @brooney12 |
 | **Model** | GitHub Models · gpt-4o |
-| **Prompt tokens** | 2443 |
-| **Completion tokens** | 1123 |
-| **Total tokens** | 3566 |
-| **Estimated cost (USD)** | $0.0291 |
+| **Prompt tokens** | 3062 |
+| **Completion tokens** | 987 |
+| **Total tokens** | 4049 |
+| **Estimated cost (USD)** | $0.0301 |
 
 ---
 
 ---
 
-### Test Plan: Weekly Weather Forecast for Minneapolis,
+### Test Plan: Weekly Weather Forecast for Minneapolis, MN
 
 **Summary**  
-This feature introduces a weekly weather forecast view for, MN. It extends the Open-Meteo API to include daily weather data (max/min temperature, weather, and precipitation sum) and displays this data in a new "This Week in Minneapolis, MN" card below the current conditions card. The card includes a list of days with their respective weather icons, high/low temperatures, and precipitation levels. The feature also includes a `formatDayShort` helper function formatting day labels and responsive CSS styles for the weekly forecast card.
+This change introduces a new to display a weekly weather forecast for Minneapolis, MN. It extends the Open-Mo API integration to fetch daily weather data, adds a new `weekly` state to store data, and includes a new UI card to display the forecast. The shows daily weather icons, high/low temperatures, and amounts. A new helper function, `formatDayShort`, is added to format day labels Responsive CSS styles are also included for the weekly forecast card---
 
----
+#### Unit Tests  
+> Goal: Validate individual logic units in isolation.
 
-#### Tests  
-> Goal: Validate individual logic units in isolation| Test Case                  | Description                                                                 | Input /                                                                 | Expected Outcome                                                                 |
-|----------------------------||---------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
-| `formatDayShort` - Today | Verify that the function correctly identifies and formats today's date     | Input: Today's date (e.g., "2023-10-01").                                       | Output: "Today".                                                                |
- `formatDayShort` - Other   | Verify that the function correctly formats other dates.                    | Input: "2023-10-".                                                            | Output: "Mon, Oct 2". |
-| API URL construction       | Verify that the API includes the correct `daily` parameters.           | None (static URL).                                                              | URL contains `daily=temperature_2m_max,temperature_2m_minweather_code,precipitation_sum`. |
-| `getInfo` - Icon    | Verify that the correct icon is returned based on weather code and isDay.  | Input: weather `1`, isDay `true`.                                          | Output Corresponding icon for weather code `1` during the day.                |
-| `App` - Weekly state       | Verify that the `weekly` state is populated correctly from the API.        | Mock API response with daily weather data.                                      | `weekly` state contains correct daily weather data.                         |
-| `App` - Error handling     | Ensure errors during calls are handled gracefully.                     | Simulate API failure                                                           | `error` state is set with the message.                                    |
+| Test Case | | Input / Scenario | Expected Outcome |
+|-----------||------------------|------------------|
+| `formatDayShort` Today | Ensure "Today" is returned for the current date. | Input: today's date (e.g., "2023-1001"). | Output: "Today". |
+| `formatDayShort - Other Day | Ensure correct short format for-current dates. | Input: "2023-1002". | Output: "Mon, Oct 2". |
+| `getWeatherInfo` - Daytime Weather Code | Ensure correct icon is returned for a given weather code during the day. | Input: `code=2, isDay=true`. | Output: Corresponding icon for code 2 during the. |
+| `getWeatherInfo` - Nighttime Code | Ensure correct icon is returned for a given weather code at night. | Input: `code=2 isDay=false`. | Output: Corresponding icon for code 2 at night. |
+| `App` - Initial State | Validate the state of the `App` component. | No input. | `weather=null`, `weekly=null`, `loading=true`, `error=null`.| `App` - API Response Handling | Ensure API response correctly updates state. | Mock API response with `` and `daily` data. | `weather` `weekly` states are populated with the correct data |
+| `App` - Error Handling | Ensure errors are handled gracefully. | Simulate API failure. |error` state is populated, `loading=false`. |
 
 ---
 
 #### Integration Tests  
-> Goal: Validate interactions between components, services or data layers.
+> Goal: Validate interactions between components, services, or data layers.
 
-| Test Case                     | Description                                                                                      | Scope                                                                                     | Expected Outcome                                                                 |
-|---------------|--------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
-| API response mapping          | Verify that the API response is correctly mapped to `weather` and `weekly` states.              | Mock API response with current and weather data.                                    | `weather` and `weekly` states are populated with the correct data.              |
-| Weekly card rendering          | Verify that the weekly card renders correctly with the API data.                                | Mock `weekly state with sample data.                                                     | Weekly card displays correct day labels, icons, temperatures, and precipitation.|
-| Responsive design              | that the weekly card is responsive across different screen sizes.                        | Resize the to small, medium, and large screen sizes.                              | Weekly card adjusts layout appropriately (e.g spacing, alignment).            |
-| Error state rendering          | that the error message is displayed when the API call fails.                             | Simulate API failure.                                                                     | Error message is displayed to the user.                                         |
+ Test Case | Description | Scope | Expected Outcome |
+||-------------|-------|------------------|
+| API - Daily Weather Data | Validate that the Open-Meteo API request includes the correct `daily` parameters. | API request URL and response parsing | API request includes `daily=temperature_2m,temperature_2m_min,weather_code,ipitation_sum`. Response is parsed and stored in `weekly state. |
+| Component Integration - Weekly Forecast Card | Ensure the `weekly-card` correctly with data from the `weekly` state. | Pass `weekly` state data to the `App` component. | Weekly forecast displays correct day labels, icons, high/low temperatures, and precipitation amounts. |
+| Integration - Responsive Design | Validate that the weekly forecast card is responsive | Resize browser to various screen widths. | Weekly forecast card layout correctly for different screen sizes. |
 
 ---
 
 #### UI / E2E Tests _(critical flows only)_  
-> Goal: Validate end-to-end critical user journeys that cannot be covered lower layers.
+> Goal: Validate end-to-end critical user journeys that cannot be covered at lower layers.
 
-| Test Case                     | User Flow                                                                                       | Why UI layer?                                                                             | Expected Outcome                                                                 |
-|-------------------------------|--------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
-| Weekly forecast display       | Verify a user can view the weekly weather forecast for Minneapolis, MN. | Requires end-to-end validation of API call, state, and UI rendering.              | Weekly forecast card is displayed with correct data for Minneapolis, MN.        |
-| Today's weather formatting    | Verify that the "Today" label is displayed for the current day the weekly forecast.          | Requires end-to-end validation of date formatting and UI rendering.                       | "Today" is displayed for the current day in the weekly forecast card.            |
-| Data accuracy                 | Verify that the data displayed matches the API response.                                        | Requires end-to validation of API integration and UI rendering.                       | Data displayed in the weekly forecast card matches API response.             |
+| Test Case | User Flow | Why UI Layer? | Outcome |
+|-----------|-----------|---------------|------------------|
+| View Weekly Weather Forecast | User opens the and views the weekly weather forecast for Minneapolis, MN. | Validates the entire user flow, including API integration, state updates, UI rendering. | Weekly weather forecast card is displayed with correct data for Minneapolis, MN. |
 
 ---
 
 #### Coverage Notes  
-- **Risks or Gaps**:  
-  - The feature is currently hardcoded to display weather for Minneapolis,. If the location changes dynamically in the future, additional will be required to validate location-based weather data.
-  - The `DayShort` function assumes the date format from the API response will always be `YYYY-MM-DD`. If the API changes this format, the function may break.
-  - No tests are included for the CSS styles. Visual regression testing tools (e.g., Percy, Chromatic) could be used to ensure consistent styling across.
+- **Risks or gaps**:  
+  - The feature is hardcoded to Minneapolis, MN. If future requirements include support for multiple locations, additional testing will be required.  
+  - The `formatDayShort` function assumes a specific date format (`YYYY-MM-DD`). If the changes its date format, this function will need to be updated and retested.  
+- **D to test**:  
+  - Visual correctness of the weekly card (e.g., CSS styling, alignment) is not covered in the test plan. should be verified manually or with visual regression testing tools.  
 
-- **Recommendations for Improving Testability**:  
-  - Consider isolating API calls into a separate service or utility module to simplify mocking and testing.
-  - Add PropTypes or TypeScript types to validate the structure of the `weekly` state and ensure API response changes are caught early.
-  - Introduce a feature flag or configuration to support testing with different locations in the future.
+- **Recommendations for improving testability**:  
+  - Consider abstracting the API request logic into a separate module to enable more isolated unit testing of API interactions  
+  - Add error boundary components to handle unexpected rendering gracefully.  
+  - Use mock services or snapshots for testing the UI rendering of the weekly forecast card.  
 
 ---
 
