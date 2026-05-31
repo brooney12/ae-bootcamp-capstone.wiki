@@ -3,13 +3,13 @@
 | Field | Value |
 |---|---|
 | **PR** | [#13 — feat: add weekly weather forecast for Minneapolis, MN](https://github.com/brooney12/ae-bootcamp-capstone/pull/13) |
-| **Generated** | 2026-05-31 14:59:03 UTC |
+| **Generated** | 2026-05-31 15:31:49 UTC |
 | **Triggered by** | @brooney12 |
 | **Model** | GitHub Models · gpt-4o |
-| **Prompt tokens** | 3062 |
-| **Completion tokens** | 938 |
-| **Total tokens** | 4000 |
-| **Estimated cost (USD)** | $0.0294 |
+| **Prompt tokens** | 5351 |
+| **Completion tokens** | 997 |
+| **Total tokens** | 6348 |
+| **Estimated cost (USD)** | $0.0417 |
 
 ---
 
@@ -18,61 +18,63 @@
 ### Test Plan: Weekly Weather Forecast for Minneapolis,
 
 **Summary**  
-This feature introduces a weekly weather forecast for Minneapolis, MN. It extends the Open-Meteo API request to include daily weather data (max/min temperature, weather code, and precipitation sum) and displays it a new "This Week in Minneapolis, MN" card. The card includes a list of days with weather icons, highlow temperatures, and precipitation amounts. A new helper function `formatDayShort` is added to format day labels. The feature includes responsive CSS for the weekly forecast card.
+This change introduces a weekly weather forecast feature the weather app. The forecast is displayed in a card below current conditions, showing daily high/low temperatures, weather, and precipitation for Minneapolis, MN. The data is fetched from the Open-Meteo API using the `daily parameters. The feature includes a new helper function,formatDayShort`, for formatting day labels.
+
+The testing strategy focuses on validating the:
+1. Correct functionality of the new helper function and state management (unit tests).
+2. Proper integration between the Open-Mo API and the app, ensuring the data is fetched displayed correctly (integration tests).
+3. Validation of the critical user flow: viewing the weekly forecast the UI (UI/E2E tests).
 
 ---
 
-#### Unit Tests  
- Goal: Validate individual logic units in isolation.
+#### Tests
+> Goal: Validate individual logic units in isolation.
 
-| Test Case | Description | Input / Scenario | Expected Outcome |
-||-------------|------------------|------------------|
-| `formatDayShort - Today | Ensure "Today" is returned for the current date | Input: today's date (e.g., `2023-10-01`) Output: "Today" |
-| `formatDay` - Weekday | Ensure short weekday format returned for non-today dates | Input: `202-10-02` | Output: "Mon Oct 2" |
-| `formatDayShort` - Edge Case | Handle invalid date gracefully | Input: `invalid-date` | Output: `Invalid Date` or |
-| `getWeatherInfo` - Daytime Weather Code | Verify correct icon is returned for a daytime weather code | Input: `=1, isDay=true` | Output ☀️ (or corresponding icon) |
-| `getWeatherInfo` - Nighttime Weather Code | Verify correct icon is returned for nighttime weather code | Input:code=1, isDay=false` | Output: 🌙 (or corresponding icon) |
-| Weekly State Initialization Verify `weekly` state is populated correctly from API response API response with daily weather data | `weekly` state matches parsed API response| Weekly Data Mapping | Verify each day's data is mapped to the UI | Input: mock `weekly` data with specific values | Output: UI elements match input data |
+| Test Case | Description | Input / | Expected Outcome |
+|-----------|-------------|------------------|------------------| `formatDayShort` returns "Today" for the current date | the helper function correctly identifies and formats the current date asToday". | Input: Current date string (e.g., "2023-1001") | Output: "Today" |
+| `formatDayShort` returns short format for other dates | Ensure the helper function formats dates correctly. | Input: "202310-02" | Output: "Mon Oct 2" |
+| `App initializes `weekly` state correctly | Verify that the `weekly` state is initialized to `null`. | Initial render | `weekly state is `null`. |
+| `App` updatesweekly` state after API call | Ensure the `weekly` state is updated with the correct data from the API response. | Mock API with daily weather data | `weekly` state contains the expected data. |
+| `App` renders weekly forecast card | Verify that the weekly forecast card is when `weekly` state is populated. | Mock `` state with data | Weekly forecast card is rendered with the correct content. |
 
 ---
 
-#### Integration Tests  
-> Goal: Validate interactions between components, services, or data layers.
+#### Tests
+> Goal: Validate interactions between components, services or data layers.
 
-| Test Case | Description | Scope | Outcome |
-|-----------|-------------||------------------|
-| Open-Meteo API Request | Verify API request includes correct `daily` parameters | request URL | URL contains `daily=temperature_m_max,temperature_2m_min,weather_codeprecipitation_sum` |
-| API Response Parsing | Verify daily weather data is parsed and stored in `` state | Mock API response with daily data | `` state is populated with correct data |
-| Weekly Rendering | Verify weekly forecast card renders with correct data | `weekly` state with 7 days of data | Weekly card displays 7 rows with correct day, icon, temps, and |
-| Responsive Design | Verify weekly forecast card is responsive | Resize viewport to various widths | Weekly card adjusts appropriately |
-
----
-
-#### UI / E2E Tests _(critical only)_  
-> Goal: Validate end-to-end critical user journeys that cannot be covered at lower layers.
-
-| Test Case | Flow | Why UI layer? | Expected Outcome |
-||-----------|---------------|------------------|
-| Weekly Weather | User views the weekly weather forecast for Minneapolis, MN End-to-end validation of API integration, state management, and UI rendering Weekly forecast card is displayed with correct data for Minneapolis, MN |
+| Test Case | Description | | Expected Outcome |
+|-----------|-------------|-------------------------|
+| Fetches weekly weather data from Openeteo API | Ensure the app sends a request to the Openeteo API with the correct parameters. | API request response | API request is sent with the correct `daily` parameters. |
+| Parses and API response to `weekly` state | Verify that the response is correctly parsed and mapped to the `weekly state. | API response → State mapping | `weekly state contains the expected data structure. |
+| Displays correct in the weekly forecast card | Ensure the data from the `weekly` state is displayed in the UI. | Rendered weekly forecast card | day shows the correct date, icon, high/ temperatures, and precipitation. |
 
 ---
 
-#### Coverage Notes  
+#### UI /2E Tests _(critical flows only)_
+> Goal: Validate end-to-end critical user journeys that be covered at lower layers.
 
-1. **Coverage Gaps**:   - The `formatDayShort` function does not handle invalid date inputs explicitly Consider adding error handling or validation to improve robustness.
-   - The `getWeatherInfo` function relies on specific weather codes. Ensure all possible are covered in the tests.
-
-2. **Testability Improvements**:  
-   - Consider abstracting the API request logic into a separate module to simplify mocking and testing   - Add PropTypes or TypeScript typings to validate the structure of the `weekly` state and API response.
-
-3. **Excluded Areas**:  
-   - This test plan does not include tests for the CSS styles or visual design. Visual regression testing could be considered if UI is critical.
-
-4. **Risk Areas**:  
-   - Changes to the Open-Meteo API break the feature. Consider adding contract tests or monitoring for changes.
-   - The feature is hardcoded for Minneapolis, MN. Future requirements for supporting multiple may require significant refactoring.
+| Test Case | User Flow | Why layer? | Expected Outcome |
+|-----------|-----------||------------------|
+| View weekly weather forecast | User visits the app and views the weekly forecast for Minneapolis, MN. | Requires validation of the end-to-end flow, including API call and UI rendering. | Weekly weather card is displayed with correct data for Minneapolis,. |
 
 ---
+
+#### Coverage Notes
+1. **Risks or gaps in the proposed plan**:
+   - The plan assumes the Open-Meteo API is stable and accurate responses. If the API changes, tests may to be updated.
+   - The `formatDay` function relies on the system's locale settings for date. This could lead to discrepancies in environments with different locale settings.
+
+2. **Areas that difficult to test and why**:
+   - Visual correctness of the weekly forecast card (e.g., layout,, and styling) is not covered in this plan This would require visual regression testing, which is outside the of this test plan.
+
+3. **Recommendations for improving testability**:
+   - Consider abstract the API call into a separate service to simplify mocking and.
+   - Add error handling for API failures and test these scenarios explicitly.
+   - a feature flag to toggle the weekly forecast card for easier and deployment.
+
+--- 
+
+This test plan provides comprehensive coverage of the new weekly weather forecast feature, adhering to test pyramid principles. Unit tests cover the majority of cases, with integration tests validating API interactions data flow. A single end-to-end test ensures the user flow is functioning as expected.
 
 ---
 *Auto-generated by the QA Test Planner workflow. Review and update as implementation proceeds.*
