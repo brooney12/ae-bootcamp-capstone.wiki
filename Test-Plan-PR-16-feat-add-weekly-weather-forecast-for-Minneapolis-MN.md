@@ -3,13 +3,13 @@
 | Field | Value |
 |---|---|
 | **PR** | [#16 — feat: add weekly weather forecast for Minneapolis, MN](https://github.com/brooney12/ae-bootcamp-capstone/pull/16) |
-| **Generated** | 2026-05-31 15:40:46 UTC |
+| **Generated** | 2026-05-31 15:47:53 UTC |
 | **Triggered by** | @brooney12 |
 | **Model** | GitHub Models · gpt-4o |
-| **Prompt tokens** | 2524 |
-| **Completion tokens** | 1121 |
-| **Total tokens** | 3645 |
-| **Estimated cost (USD)** | $0.0294 |
+| **Prompt tokens** | 2521 |
+| **Completion tokens** | 1218 |
+| **Total tokens** | 3739 |
+| **Estimated cost (USD)** | $0.0309 |
 
 ---
 
@@ -18,55 +18,63 @@
 ### Test Plan: Weekly Weather Forecast for Minneapolis,
 
 **Summary**  
-This change introduces a new " Week" section to the weather app, displaying a 7-day weather forecast for Minneapolis, MN The feature fetches daily weather data from the Open-Mo API and renders it in a responsive grid format. The test plan ensures that the new functionality is, meets the acceptance criteria, and adheres to the pyramid best practices.
+This change introduces a "This Week" section to the weather app, displaying a 7-day weather forecast for Minneapolis, MN The feature extends the Open-Meteo API request to daily weather data, processes the response, and renders it in a responsive grid format. The testing strategy validate the correctness of the data fetching, processing, rendering at the appropriate layers of the test pyramid.
 
 ---
 
 #### Unit Tests  
-> Goal: Validate individual logic units isolation.
+ Goal: Validate individual logic units in isolation.
 
-| Test Case | Description | Input / Scenario Expected Outcome |
-|-----------|-------------|------------------|------------------|
-| **TestformatDayShort` for "Today"** | EnsureformatDayShort` correctly identifies today's date. | Input Today's date in `YYYY-MM-DD` format. | "Today". |
-| **Test `formatDayShort for other dates** | Ensure `formatDayShort` correctly formats other dates. | Input: "2023-1010". | Returns "Tue". |
-|Test `formatDayShort` for edge cases** | Test `formatDay` with invalid or empty input. | Input:null`, `undefined`, `""`, invalid date. | Returns `undefined` or throws an appropriate error |
-| **Test `getWeatherInfo` for valid inputs** | Ensure `getWeatherInfo` returns correct weather icon for weather codes. | Input: `weather_code = `, `isDay = true`. | Returns the icon for partly cloudy day. |
-| **Test `getWeather` for invalid inputs** | Ensure `getWeatherInfo handles invalid weather codes gracefully. | Input: `_code = 999`, `isDay = false`. Returns a default or fallback icon. |
-| **Test state initialization** | Verify that `daily` state is initialized. | Mock API response with daily data. |daily` state matches the mock API response. |
-|Test rendering of weekly forecast** | Ensure the weekly renders correctly based on `daily` state. |: Mock `daily` state with 7 days of. | Each day is rendered with correct name, icon, high/low, and precipitation. |
+| Case | Description | Input / Scenario | Expected Outcome |
+|-----------|-------------|------------------------------------|
+| `formatDayShort()` - | Ensure "Today" is returned for the current date. | Input: `formatDayShort("2023-10-12")` when today is `2023-10-12`. | Output: `"Today"`. |
+| `formatDayShort()` - Non-today | Ensure correct short day name is returned for non-current dates | Input: `formatDayShort("2023-10-13")` when today is `2023-10-12`. | Output: `"Fri"`. |
+| `getInfo()` - Daytime weather | Ensure correct weather is returned for a given weather code during the day. Input: `getWeatherInfo(2, true)` (e.g., partly cloudy during the day). | Output: `{ icon: "🌤" }`. |
+| `getInfo()` - Nighttime weather | Ensure correct weather icon is returned a given weather code at night. | Input:getWeatherInfo(2, false)` (e.g., partly cloudy at night). | Output: `{ icon: "🌙" }`. |
+| State initialization | Ensure initial state is set correctly. | On component. | `weather` and `daily` are `null`, `loading` is `true`, `error` is `null`. |
+| API handling | Ensure state updates correctly after successful API response | Mock API response with `current` and `daily` data. | `weather` and `daily are populated with API data, `loading` isfalse`, `error` is `null`. |
+| error handling | Ensure error state is set when API call fails. | Mock API response with an error. | `error` is set `loading` is `false`. |
+| Rendering logic No data | Ensure no weekly forecast is rendered when `daily` isnull`. | `daily = null`. | Weekly section is not rendered. |
+| Rendering logic - With | Ensure weekly forecast is rendered when `daily` is populated. | `daily` contains mock data. | Weekly forecast section is rendered with correct data. |
 
 ---
 
 #### Integration Tests  
- Goal: Validate interactions between components, services, or data.
+> Goal: Validate interactions between components, services, or data layers.
 
 | Test Case | Description | Scope | Expected Outcome |
-|-----------|--------------------|------------------|
-| **Test API request for data** | Ensure the app correctly fetches daily weather data from Open-Meteo API | API request to `API_URL` with `&daily` and `&forecast_days=` parameters. | API response includes `daily` with 7 days of weather information. |
-| **Test API error** | Ensure the app handles API errors gracefully. | Simulate API failure (e., 500 error). | `error` state is, and an error message is displayed to the user.| **Test daily data integration** | Verify that the fetched daily data is correctly mapped to the UI. | Mock response with daily data. | The UI displays the correct names, icons, high/low temperatures, and values for 7 days. |
-| ** responsive grid layout** | Ensure the weekly forecast grid adjusts correctly for different sizes. | Resize viewport to 3 breakpoints (7, 4 3 columns). | Grid layout updates to display the number of columns at each breakpoint. |
+||-------------|-------|------------------|
+| API request for daily weather | the app sends the correct API request to fetch daily weather. | Mock the API request and inspect the request URL. | API request includes `daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sumforecast_days=7`. |
+| API response integration | Ensure the app correctly processes the API response and updates the state. | API response with valid daily weather data. | `daily` state is populated with the correct data. |
+| Weekly forecast rendering | Ensure the weekly forecast grid is rendered correctly based on the `daily` state. | Populate `daily` state with mock data. | Weekly forecast grid displays 7 days with correct icons, temperatures, and precipitation values |
+| Responsive grid layout | Ensure the forecast grid adjusts correctly for different screen sizes. | Test with screen: 1200px, 768px, 480px. | Grid displays 7, 4, and  columns, respectively. |
 
 ---
 
-#### UI / E2E Tests _(critical flows only)_  
-> Goal: Validate end-end critical user journeys that cannot be covered at lower layers| Test Case | User Flow | Why UI layer? | Expected Outcome |
-|-----------|--------------------------|------------------|
-| **Test weekly forecast display** | User visits the app and sees the weekly forecast for Minneapolis, MN. | Verifies entire end-to-end flow: API request, state updates, and UI. | Weekly forecast is displayed with correct data for 7 days. |
-|Test error message display** | User visits the app and the API request fails. | Verifies the experience in case of API failure. | An error message is displayed and no forecast data is shown. |
-| **Test case: missing daily data** | User visits the, but the API response lacks `daily` data. Verifies how the app handles incomplete responses. | Weekly forecast section is not displayed, and errors are thrown. |
+#### UI / E2 Tests _(critical flows only)_  
+> Goal: Validate end-to-end critical user journeys that cannot be covered at lower layers.
+
+| Test Case | User Flow | Why UI layer? | Expected Outcome |
+|-----------|-----------|---------------|------------------|
+| View weekly forecast | User visits the app views the weekly weather forecast for Minneapolis, MN. | Validates full user journey, including API integration, state updates, and UI rendering. | The app displays a 7-day forecast with correct icons, temperatures, and precipitation values for, MN. |
+| Responsive design | User resizes browser window to different screen sizes. | Validates visual, which cannot be tested at lower layers. | Weekly forecast grid adjusts to 7, 4, and 3 columns for large, medium, and small screens, respectively. |
 
 ---
 
-#### Coverage Notes  
--Risks or Gaps**:  
-  - The is hardcoded to display weather for Minneapolis, MN If future requirements involve supporting multiple cities, additional tests will be needed validate dynamic city selection.
-  - The `formatDay` function relies on correct date parsing. If the API changes the date format, this function may break.
-  The current implementation does not include any loading indicators for the weekly forecast. Users may experience a delay without if the API response is slow.
-  
-- **Recommendations**:  
-  - Add unit tests for the CSS grid breakpoints to ensure responsive behavior is consistent browsers.
-  - Consider adding a test for accessibility (.g., screen reader compatibility) for the weekly forecast section.
-  -actor the API URL construction into a separate function to improve testability and maintainability--- 
+ Coverage Notes  
+1. **Risks or Gaps**  
+   - The feature is currently hardcoded to display weather for Minneapolis, MN. If the location changes in the, additional tests will be required to validate dynamic location handling.
+   The `getWeatherInfo()` function relies on the correctness the weather code-to-icon mapping. Any changes to the API's weather codes may require to this mapping and corresponding tests.
+
+2. **Areas Difficult to Test**  
+   - Visual fidelity of the responsive design is challenging to test programmatically. Manual testing or visual regression testing toolse.g., Percy, Applitools) are recommended for comprehensive coverage.
+
+3. **Recommendations for Improvingability**  
+   - Consider abstracting the API request logic into a module to simplify mocking and testing.
+   - Add Prop or TypeScript to validate the structure of the `daily state and API response data.
+   - Introduce utility function to handle API errors consistently, making it to test error handling logic.
+
+---
 
 ---
 *Auto-generated by the QA Test Planner workflow. Review and update as implementation proceeds.*
