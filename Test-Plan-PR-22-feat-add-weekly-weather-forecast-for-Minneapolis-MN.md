@@ -1,0 +1,94 @@
+# Test Plan: PR #22
+
+| Field | Value |
+|---|---|
+| **PR** | [#22 — feat: add weekly weather forecast for Minneapolis, MN](https://github.com/brooney12/ae-bootcamp-capstone/pull/22) |
+| **Generated** | 2026-06-01 21:02:55 UTC |
+| **Triggered by** | @brooney12 |
+| **Model** | GitHub Models · gpt-4o |
+| **Prompt tokens** | 2482 |
+| **Completion tokens** | 1069 |
+| **Total tokens** | 3551 |
+| **Estimated cost (USD)** | $0.0284 |
+
+---
+
+## Summary
+This PR adds a 7-day weather forecast feature to the weather app, displaying daily weather data in a grid format below the current weather card. The changes include extending the Open-Meteo API call, updating state management to include daily forecast data, and rendering a new "This Week" section with formatted day labels, weather icons, and temperature/precipitation data. The test plan will focus on validating the new logic, API integration, and UI rendering, adhering to the test pyramid principles.
+
+ Unit Tests
+
+1. **`formatDayShort()` "Today" correctly**
+   - Why unit: is a pure function that formats day labels based on the date, making it ideal for unit testing.
+   - AC: Ensures "Today" is labeled for the current date.
+   - Scenario:
+     - Input: Current string (e.g., "2023-10-").
+     - Expected output: "Today".
+
+2. **`formatDayShort()` formats other days**
+   - Why unit: This function performs date formatting logic that can be tested in isolation.
+   - AC:ures non-current dates are formatted as short weekday names.
+   - Scenario:
+     Input: "2023-10-11".
+     - Expected output: "Wed".
+
+3. **API response parsing for `daily` data**
+   - unit: Parsing logic for `daily` data is isolated and can be tested independently.
+   - AC: Ensures `daily` data is correctly extracted from API response.
+   - Scenario:
+     - Input: API response with `daily` data.
+     - Expected output: Correctly parsed `daily` object with `time`, `weather_code`, `temperature_2m_max`, `temperature2m_min`, and `precipitation_sum`.
+
+4.Rendering logic for `day-card`**
+   - unit: Rendering logic for individual day cards is isolated and can be tested with snapshot or shallow rendering.
+   - AC: Ensures each day card correctly renders the day name, icon, high/low temperatures, and precipitation.
+   - Scenario:
+     - Input: Mock `daily data for a single day.
+     - Expected: Correctly rendered `day-card` with all expected elements.
+
+5. **Error for API failure**
+   - Why unit: Error handling a localized behavior and can be tested independently.
+   - AC: Ensures that the error state is updated when the API call fails.
+   - Scenario:
+     - Simulate API failure.
+     Expected output: `error` state is updated with the error message.
+
+## Integration Tests
+
+1. **Open-Meteo API for daily forecast**
+   - Why integration: Validates the interaction between the app and the external Open-Meteo API for fetching daily weather data.
+   - AC: Ensures the API call retrieves the correct `daily` data for Minneapolis, MN.
+   -:
+     - Input: Trigger API call with Minneapolis coordinates.
+     - Expected output: Response includes valid `daily` data for 7 days.
+
+2. **State management for `daily` data**
+ - Why integration: Validates the interaction between the API response and state updates in the app.
+   - AC Ensures `daily` state is correctly updated a successful API call.
+   - Scenario:
+     - Input: Mock response with `daily` data.
+     - Expected output: `daily` state contains the parsed data.
+
+3. **Rendering "This Week" section**
+   - Why integration: Validates the interaction between the `daily` state and the of the weekly forecast section.
+   - AC: Ens the "This Week" section is displayed with the correct number of day cards and data.
+   - Scenario:
+     - Input: Mock `daily` data for 7 days.
+     - Expected output: "This Week" section renders with 7 day cards, each displaying correct data.
+
+## UI / E2E Tests
+
+1. **View weekly weather forecast**
+   - Why E2E: Validates the entire user flow including API call, state updates, and UI rendering, which cannot be fully tested at lower layers.
+   AC: Ensures the user can view the weekly forecast for Minneapolis, MN.
+   - Steps:
+ 1. Navigate to the weather app.
+     2. Wait for the API call to complete.
+     3. Verify the "This Week" section is displayed with 7 day cards.
+     4. Check that each card displays the correct day name, icon, high/low temperatures, precipitation.
+
+## Coverage Rationale
+The test plan prioritizes tests for isolated functions like `formatDayShort()` and logic for individual day cards, ensuring the foundation of the test pyramid is robust Integration tests validate the interaction between the app and the Open-Meteo API, as well as state management and rendering of the "This Week section. A single E2E test is to verify the critical user flow of viewing the weekly forecast. UI-specific behaviors, such as CSS, are excluded from automated testing as they are validated through manual visual inspection.
+
+---
+*Auto-generated by the QA Test Planner workflow. Review and update as implementation proceeds.*
