@@ -3,81 +3,93 @@
 | Field | Value |
 |---|---|
 | **PR** | [#22 — feat: add weekly weather forecast for Minneapolis, MN](https://github.com/brooney12/ae-bootcamp-capstone/pull/22) |
-| **Generated** | 2026-06-02 16:30:11 UTC |
+| **Generated** | 2026-06-02 16:49:47 UTC |
 | **Triggered by** | @brooney12 |
 | **Model** | GitHub Models · gpt-4o |
 | **Prompt tokens** | 2482 |
-| **Completion tokens** | 1060 |
-| **Total tokens** | 3542 |
-| **Estimated cost (USD)** | $0.0283 |
+| **Completion tokens** | 1087 |
+| **Total tokens** | 3569 |
+| **Estimated cost (USD)** | $0.0287 |
 
 ---
 
 ## Summary
-This PR introduces a 7-day weather feature to the weather app, displayed below the current card. It extends the Open-Meteo API call to fetch daily forecast data, adds state for the daily forecast, and renders a responsive grid of cards with weather details. The test strategy will focus on validating the new logic API integration, state management, and rendering, with minimal/E2E tests for critical user flows.
+This PR introduces a 7-day weather feature for Minneapolis, MN, displayed in a newThis Week" section below the current weather card. It modifies the Open-Meteo API call fetch daily forecast data, updates the state management in `.jsx`, and adds a helper function (`formatDay`) for labeling days. The UI is updated with styling for the weekly forecast grid and day cards. The test plan prioritizes unit tests for the new logic, integration tests for API interactions, and minimal UI2E tests for critical user flows.
 
 ## Unit Tests
 
-1. **DayShort function**
-   - Why unit: This is a standalone utility function that formats dates into short, including "Today" for the current day.
-   AC: Ensures correct formatting for today and other days.
+1. **Test `formatDayShort` for "Today" label**
+   - Why unit: This is a standalone function with no external dependencies.
+   - AC: Correct identifies whether a given date is "Today" and formats other dates as short weekday names.
+   -:
+     - Input today's date → Output: "Today".
+     - Input a past/future date Output: Short weekday name (e.g., "Mon").
+
+. **Test `getWeatherInfo` for weather icons**
+   - Why unit: This function maps weather to icons, which is isolated logic.
+   - AC: Returns the correct icon on weather code and daytime status.
    - Scenario:
-     - Happy path: Input a date string for today and verify it returns "Today."
-     Edge case: Input a date string for a future or day and verify it returns the correct weekday abbreviation.
+ - Input weather code `1` (clear day) → Output: "☀️".
+     - Input weather code `` (partly cloudy night) → Output: "".
 
-2. **getWeatherInfo function**
-   - Why unit: This function maps weather to icons and descriptions, which is isolated logic.
-   AC: Ensures correct mapping of weather codes to icons and descriptions.
+3. **Test `App` state initialization   - Why unit: State initialization logic is internal to the `App` component.
+   - AC: Initializes `weather` `daily` states to `null` andloading` to `true`.
+   - Scenario:
+     - On component mount → States are correctly initialized.
+
+4.Test `App` API error handling**
+   - Why: Error handling logic is encapsulated within the `App` component.
+   - AC: Setserror` state when API call fails.
+   - Scenario:
+     - Simulate API failure → `error` state contains the error message.
+
+5. **Test rendering of daily forecast cards   - Why unit: Rendering logic for the forecast cards isolated within the `App` component.
+   -: Correctly renders 7 cards with the appropriate data.
  - Scenario:
-     - Happy path: Input valid weather and verify the correct icon and description are returned.
-     - Edge case: Input an invalid weather code and verify it handles gracefully (e.g returns a default icon).
-
-3. **Daily forecast state initialization**
-   - Why unit: Valid the state initialization logic for the `daily` forecast data   - AC: Ensures `daily` state is correctly populated with API response data.
-   -:
-     - Happy path: Mock API response with valid forecast data and verify the state is correctly set.
-     - Edge case: Mock response with missing or malformed daily data and verify the state it gracefully.
-
-4. **Rendering of day cards**
-   - Why unit: Valid the rendering logic for individual day cards based on the `` state.
-   - AC: Ensures each card correctly displays the name, icon, high/low temperatures, and precipitation.
-   -:
-     - Happy path: Mock `daily` with valid data and verify the rendered output matches expectations.
-     - Edge case: `daily` state with missing or empty data and verify UI handles it gracefully (e.g., no cards rendered).
+     - Mock `daily` data → 7 cards are rendered with correct day names, icons temperatures, and precipitation.
 
 ## Integration Tests
 
-1. ** call for daily forecast**
-   - Why integration: Validates the interaction between the app and the Open-Meteo API for fetching daily forecast data   - AC: Ensures the API call fetches the correct data fields and handles errors appropriately   - Scenario:
-     - Happy path: Mock the API response valid daily forecast data and verify the app correctly processes and stores the data.
-     - case: Mock the API response with an error or missing and verify the app handles it gracefully (e.g., an error state).
-
-2. **Rendering weekly forecast section**
-   - Why integration: Validates the interaction between the `daily` state and rendering of the weekly forecast section.
-   - AC: Ensures the weekly forecast section is displayed only when `daily state is populated.
+1 **Test Open-Meteo API call for daily forecast   - Why integration: Validates interaction between the app and the external API.
+   -: API call retrieves 7-day forecast data for Minneapolis, MN   - Scenario:
+     - Mock API response → `daily` state is populated with correct data2. **Test state update after API response**
+   - integration: Ensures the app correctly updates state based on API response.
+   - AC: `` and `daily` states are updated with the API data.
    - Scenario:
-     - Happy: Mock `daily` state with valid data and verify the weekly forecast section is rendered correctly.
-     - Edge case: Mock `daily` state as null empty and verify the weekly forecast section is not rendered.
+     - Mock API response → Verify states are updated with expected values.
 
-3. **State update on response**
-   - Why integration: Validates the flow data from the API response to the state and then the UI.
-   - AC: Ensures the state is correctly when the API call succeeds or fails.
-   -:
-     - Happy path: Mock the API response with valid data and verify the `daily` state is and the UI reflects the new data.
-     - Edge: Mock the API response with an error and verify the `error` state is updated and the displays an error message.
+3. **Test rendering of weekly forecast section**
+   - Why integration: Validates the interaction between state and UI rendering.
+   - AC: Weekly forecast displayed when `daily` state is populated.
+   - Scenario:
+     - Mock `daily` → Verify section renders with correct data.
 
-## UI / EE Tests
+4. **Test CSS**
+   - Why integration: Ensures the CSS stylingts correctly across breakpoints.
+   - AC: Weekly forecast grid adjusts layout on different screen sizes.
+ - Scenario:
+     - Simulate screen widths (e., 320px, 768px, 4px) → Verify grid layout changes appropriately.
 
-1. **View weekly**
-   - Why E2E: Validates the critical user flow of viewing the weekly weather forecast, which involves multiple layers (API, state, and UI   - AC: Ensures the user can view the forecast as expected.
+## UI / E2E
+
+1. **Verify weekly forecast visibility**
+   - E2E: Validates the critical user flow viewing the weekly forecast end-to-end.
+   - AC: sees the "This Week" section with 7-day after loading the app.
    - Steps:
-     1 Navigate to the weather app.
-     2. Wait for the page to load and the weekly forecast section to appear.
-     3. Verify the "This Week" title is displayed.
-    4. Verify the grid contains 7 day cards with weather details (name, icon, high/low, precipitation).
+     1. Navigate to the weather app.
+     2. Wait for the call to complete.
+     3. Verify "This" section is visible with correct data.
+
+2. **VerifyToday" label**
+   - Why E2E: Ensures theToday" label is displayed correctly in the weekly forecast, is a key user-facing feature.
+   - AC: The first day the forecast grid is labeled "Today".
+   - Steps:
+     1. Navigate to the app.
+     2. Wait for the API to complete.
+     3. Verify the first day card in the "This Week" section is "Today".
 
 ## Coverage Rationale
-The test plan prioritizes unit tests for isolated logic like utility functions, state management, and rendering. Integration tests focus on validating the interaction between the API,, and UI components. A single E2E test included to verify the critical user flow of viewing the weekly forecast. No additional UI/E2 tests are suggested, as the rendering and state management are covered at lower layers. Areas like CSS styling are excluded from testing as they are not testable in this context.
+The test plan unit tests for the new helper function, state initialization, and rendering logic, as these are isolated can be tested independently. Integration tests focus on validating interactions the app and the external API, as well as-to-UI updates. UI/E2E tests are limited to critical user flows, such as verifying the visibility correctness of the weekly forecast section. Non-critical areas such as detailed CSS styling and non-functional aspects, are excluded from testing.
 
 ---
 *Auto-generated by the QA Test Planner workflow. Review and update as implementation proceeds.*
